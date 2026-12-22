@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('app/static/admin.js', 'utf8');
+const start = source.indexOf('function getServerReviewId(');
+const end = source.indexOf('\nfunction ', source.indexOf('function ensureDraft(', start) + 10);
+assert.ok(start >= 0 && end > start);
+const draft = {reportId:'r', attemptId:'old', baseReviewId:'rev0', dirty:true, note:'unsaved', conflict:null};
+const state = {draftsByReport:{r:draft}, inFlightSave:{reportId:'r'}};
+const context = {state, NO_REVIEW_TOKEN:'none'};
+vm.createContext(context);
+vm.runInContext(source.slice(start,end), context);
+context.ensureDraft({report_id:'r', current_result:{attempt_id:'new'}, expected_review_id:'rev0', review_eligible:true}, {fromPoll:true});
+assert.equal(draft.conflict?.kind, 'attempt_changed');
+assert.equal(draft.note, 'unsaved');
+assert.equal(draft.attemptId, 'old');
+console.log('Attempt poll race regression passed');

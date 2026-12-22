@@ -35,6 +35,7 @@ data/
 /dataset_1/
 /dataset_2/
 /dataset_3/
+work/p08-v9-local/runs/
 
 # ==========================================
 # Local Storage, Uploads & Databases
@@ -53,6 +54,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-train/
 venv/
 env/
 *.egg-info/
@@ -85,3 +87,36 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Arsip lokal hasil merapikan folder
+_arsip/
+_rapikan-tmp/
+models/hasil-training/
+
+# Berkas kerja alat AI
+.claude/
+
+# Dokumen pengumpulan, presentasi, dan berkas sementara Office
+dokumen/
+docs/presentasi/
+*.docx
+*.pptx
+*.pdf
+*.figcraft
+~$*
+~WRL*.tmp
+
+# Markdown: hanya yang tercantum di bawah yang dilacak
+*.md
+!/README.md
+!/docs/README.md
+!/docs/menjalankan.md
+!/docs/model.md
+!/docs/batasan.md
+!/docs/keputusan.md
+!/docs/peta-berkas.md
+!/docs/dashboard-prioritas/desain.md
+!/docs/dashboard-prioritas/demo.md
+!/docs/teknis/development-kit.md
+!/models/final/README.md
+!/training/README.md

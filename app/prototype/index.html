@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruas — prototipe pelaporan jalan</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <div class="prototype-notice">PROTOTIPE · Data contoh saja. Tidak ada laporan, video, atau keputusan yang disimpan.</div>
+  <header class="site-header">
+    <a class="brand" href="#public"><span aria-hidden="true">↗</span> RUAS <small>Inspeksi jalan</small></a>
+    <nav aria-label="Pilih tampilan">
+      <a href="#public" data-page-link="public">Masyarakat</a>
+      <a href="#admin" data-page-link="admin">Admin · demo</a>
+    </nav>
+  </header>
+  <main>
+    <section data-page="public">
+      <div class="intro"><p class="eyebrow">01 / LAPORAN MASYARAKAT</p><h1>Bantu catat kondisi jalan.</h1><p>Kirim lokasi dan video jalan yang diduga berlubang. Laporan ditinjau admin sebelum dipilih untuk analisis.</p></div>
+      <div class="public-layout">
+        <section class="panel"><div class="section-heading"><div><p class="eyebrow">FORMULIR CONTOH</p><h2>Informasi laporan</h2></div><span class="tag">Belum terhubung</span></div>
+          <p>Formulir ini hanya contoh tampilan. Video dan informasi yang Anda masukkan tidak dikirim atau disimpan.</p>
+          <form id="report-form">
+            <label for="location">Lokasi ruas jalan</label><input id="location" name="location" placeholder="Contoh: Jl. Merdeka, Bandung" required>
+            <label for="date">Tanggal pengambilan video</label><input id="date" name="date" type="date" required>
+            <label for="video">Video kondisi jalan</label><input id="video" name="video" type="file" accept="video/*" required><p class="hint">Jangan unggah video pribadi ke prototipe ini; berkas tidak dikirim.</p>
+            <label class="check"><input type="checkbox" required> <span>Saya menyetujui penggunaan video untuk analisis jalan.</span></label>
+            <button type="submit">Lihat contoh tanda terima <span aria-hidden="true">↗</span></button>
+          </form>
+          <div id="receipt" class="message" tabindex="-1" aria-label="Contoh tanda terima" hidden><strong>Contoh tanda terima</strong><p>Dalam aplikasi nantinya, tanda terima berarti laporan diterima, bukan kerusakan terkonfirmasi atau diperbaiki. Tidak ada laporan yang dikirim pada demo ini.</p></div>
+        </section>
+        <aside class="aside"><p class="eyebrow">ALUR LAPORAN</p><ol class="steps"><li><strong>Isi informasi</strong><span>Lokasi ruas, tanggal, dan video.</span></li><li><strong>Admin meninjau</strong><span>Admin memilih laporan yang layak untuk batch.</span></li><li><strong>Analisis dan verifikasi</strong><span>Batch dimulai manual; hasil diperiksa kembali oleh manusia.</span></li></ol><p class="note">Unggah tidak menjalankan AI. Prototipe ini juga belum menyediakan pelacakan laporan publik.</p></aside>
+      </div>
+    </section>
+    <section data-page="admin" hidden>
+      <div class="intro admin-intro"><div><p class="eyebrow">02 / RUANG KERJA ADMIN · CONTOH</p><h1>Tinjau laporan.</h1><p>Seleksi laporan terpisah dari pemrosesan. Tidak ada login atau data nyata pada prototipe ini.</p></div><a href="#public" class="text-link">← Tampilan masyarakat</a></div>
+      <div class="admin-layout"><div>
+        <section class="panel"><div class="section-heading"><div><p class="eyebrow">INBOX / DATA CONTOH</p><h2>Laporan masuk</h2></div><label class="state-label" for="state">Simulasikan tampilan <select id="state"><option value="ready">Data contoh</option><option value="empty">Kosong</option><option value="loading">Memuat</option><option value="error">Gagal memuat</option><option value="partial">Batch sebagian gagal</option></select></label></div>
+          <div id="inbox" aria-live="polite"></div>
+          <div class="batch-bar"><div><strong id="selection-count">0 laporan dipilih</strong><p>Pilihan hanya berlaku di tampilan ini; tidak memulai analisis.</p></div><button type="button" disabled>Proses batch · belum tersedia</button></div>
+        </section>
+        <section class="panel progress"><p class="eyebrow">PROGRES / CONTOH</p><h2>Batch terakhir</h2><div id="progress-content"><p>Belum ada batch contoh untuk tampilan ini.</p></div></section>
+      </div><aside class="panel detail" id="detail" tabindex="-1" aria-live="polite"><p class="eyebrow">DETAIL / CONTOH</p><h2>Pilih detail laporan</h2><p>Buka salah satu laporan contoh untuk melihat status, bukti, dan tinjauan.</p></aside></div>
+    </section>
+  </main>
+  <footer>RUAS / Prototipe P03 <span>Belum untuk penggunaan nyata</span></footer>
+</body>
+</html>

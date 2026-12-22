@@ -1,0 +1,50 @@
+{
+ "run_id": "20261215-195257",
+ "host": "laptop-local",
+ "dataset": "v10",
+ "experiment": "exp1",
+ "dataset_zip_sha256": "6b7e08ef3495bfcfd02c70579a6fbbbf2bcbba2ec76d9a575ccd45da1d818ac0",
+ "ref_v10_val": {
+  "precision": 0.6770146133638838,
+  "recall": 0.5723014256619144,
+  "map50": 0.5724590801833287,
+  "map50_95": 0.33508851769406633,
+  "batch": 8
+ },
+ "tuned_val": {
+  "precision": 0.6765455240477597,
+  "recall": 0.5885947046843177,
+  "map50": 0.593955768222577,
+  "map50_95": 0.35760680587049887,
+  "batch": 8
+ },
+ "decision": {
+  "choice": "exp1",
+  "delta_map50_95": 0.0225,
+  "delta_map50": 0.0215,
+  "rule": "exp1 jika delta mAP50-95 >= 0.01 dan delta mAP50 >= -0.01"
+ },
+ "base_weights_sha256": "af2ac6ce7bfec72e71643659ac946caf80ced84869e526a60135c457abfbb200",
+ "ref_v10_best_sha256": "41b5a772ba0c233e7065264948ef4efcb5c3245029deb531b1757f0a6efc6e31",
+ "best_pt_sha256": "65840707b15ea6c9d0a1c1d4bda3cb2de01f8a22e42b17b3b3da2d78f091beae",
+ "params": {
+  "epochs": 60,
+  "patience": 15,
+  "cos_lr": true,
+  "close_mosaic": 15,
+  "mixup": 0.15,
+  "scale": 0.7,
+  "imgsz": 640,
+  "batch": 8,
+  "workers": 2,
+  "seed": 42
+ },
+ "v10_params": {
+  "epochs": 30,
+  "patience": 8,
+  "cos_lr": false,
+  "close_mosaic": 10,
+  "mixup": 0.0,
+  "scale": 0.5
+ }
+}

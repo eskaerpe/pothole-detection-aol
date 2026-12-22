@@ -1,0 +1,14 @@
+{
+  "purpose": "preparation only; null means not specified or approved",
+  "repository_commit": null,
+  "dataset_manifest_sha256": null,
+  "approved_split": null,
+  "model_manifest": "models/pothole-baseline.json",
+  "model_artifact_sha256": null,
+  "seed": null,
+  "dependencies_and_versions": null,
+  "runtime_and_accelerator": null,
+  "validation_config": null,
+  "training_authorization_and_config": null,
+  "output_destination_and_access": null
+}

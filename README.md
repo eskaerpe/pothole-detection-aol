@@ -1,27 +1,75 @@
-# Pothole Inspection AI
+# Deteksi Lubang Jalan (Pothole Detection) – AoL AI COMP6468031
 
-Small university MVP: public video reports → admin-selected manual AI batch → evidence → human review. No inference on upload or selection.
+Aplikasi web untuk laporan kondisi jalan: publik mengunggah video, admin menjalankan deteksi lubang jalan dengan model **YOLOv8 (format ONNX, CPU)**, admin meninjau hasilnya, lalu ruas jalan diurutkan di **dashboard prioritas** untuk pemerintah dengan verifikasi status berkala.
 
-## Current state
-Documentation baseline only; no implementation, trained model, benchmark or security-test result is claimed. The existing `pothole_video.zip` is uninspected and must not be extracted without approval.
+Teknologi: Python 3.11, FastAPI, Jinja2 + JavaScript biasa, SQLite, onnxruntime, FFmpeg.
 
-## Start here
-- [AGENTS.md](AGENTS.md): mandatory execution, skill routing and version-control rules.
-- [docs/README.md](docs/README.md): product and technical specifications.
-- [plan/README.md](plan/README.md): phase dependencies and authoritative progress index.
-- [plan/decisions.md](plan/decisions.md): approved choices and unresolved gates.
+## Mulai dari sini
 
-## Roles
-Project owner approves scope/resources; dataset contributor prepares traceable data; implementer builds/tests the system; reviewer checks evidence independently. One writer per working tree. OMP (Oh My Pi), OpenCode and Hermes are distinct tools; this repository does not require a particular harness.
+| Ingin tahu | Buka |
+|---|---|
+| Ringkasan project, status, model, batasan | [docs/README.md](docs/README.md) |
+| Cara menjalankan demo dan tes | [docs/menjalankan.md](docs/menjalankan.md) |
+| Model, dataset, metrik validasi dan test | [docs/model.md](docs/model.md) |
+| Letak setiap folder dan berkas (termasuk pemetaan lokasi lama ke baru) | [docs/peta-berkas.md](docs/peta-berkas.md) |
 
-## First implementation prompt
-> Read AGENTS.md and plan/README.md, then phase 01 and linked specifications. Inspect the live repository without changing artifacts. Propose P01 scope, environment checks and acceptance evidence; wait for approval before implementation, installation, archive extraction or training. Do not skip phases or mark documentation as application completion.
+Menjalankan demo (di WSL, dari folder ini):
 
-## Git checkpoints
-Every verified revision gets a focused commit; every completed phase gets a closing checkpoint and verified push. Data, media, weights, databases and secrets stay out of Git. See AGENTS.md for approval boundaries and failure handling. There are no verified application startup/test commands yet; phase 02 must supply them after actual execution.
+```sh
+.venv/bin/python scripts/demo_real.py --seed-demo
+# buka http://127.0.0.1:8000/  (admin: /admin, dashboard: /dashboard, verifikasi: /verifikasi)
+```
 
-## Downloaded pretrained candidate
-PeterHdd YOLOv8s pothole weights are available locally in `weights/peterhdd/` (PT and ONNX), excluded from Git. See [manifest](models/pothole-baseline.json) for pinned revision/checksums and [AI policy](docs/ai-and-dataset.md) for the evaluation gate. Downloaded does not mean inference-tested. No training required before a pretrained pilot.
+Aplikasi memakai fitur sistem berkas POSIX, jadi harus dijalankan di Linux/WSL, bukan Windows biasa. Alasannya ada di [docs/menjalankan.md](docs/menjalankan.md).
 
-## Current execution strategy
-Reuse the downloaded detector weights; do not train first or copy an entire upstream application. The application itself remains to be implemented. Execute P01 → P02 → P08 before the UI/backend phases, preserving existing phase IDs. See [phase index](plan/README.md). Model suitability, runtime compatibility and license compatibility are still unverified.
+## Struktur folder
+
+```
+pothole-detection-aol/
+├── README.md               halaman ini
+├── requirements.txt        dependensi aplikasi (Python 3.11)
+├── pytest.ini              konfigurasi tes
+├── app/                    SOURCE CODE aplikasi web (FastAPI)
+│   ├── main.py             titik masuk, semua rute
+│   ├── onnx_detector.py    pemanggil model ONNX
+│   ├── worker.py, batch_store.py, video_processing.py, ...
+│   ├── priority_store.py, priority_routes.py   dashboard prioritas + verifikasi
+│   ├── templates/          halaman HTML (publik, admin, pemerintah)
+│   └── static/             CSS dan JavaScript
+├── scripts/                skrip pendukung: demo_real.py (menyalakan demo), seed data contoh,
+│                           buat_zip_submission.py, serta skrip kurasi dataset
+├── tests/                  tes otomatis (pytest + tes browser)
+├── models/
+│   ├── final/              MODEL FINAL: best.onnx (dipakai aplikasi), best.pt, metrik, grafik
+│   ├── pretrained/         bobot awal PeterHdd (sebelum fine-tune)
+│   └── pothole-baseline.json
+├── training/               skrip training, evaluasi test, cek ONNX, verifikasi dataset
+│   └── runs/               log mentah hasil training (tidak perlu di-zip)
+├── notebooks/              notebook Colab/CPU yang dipakai saat pengembangan
+├── data/                   dataset mentah, dataset final, video contoh (tidak perlu di-zip)
+├── docs/                   dokumentasi
+│   ├── README.md, model.md, menjalankan.md, batasan.md, keputusan.md, peta-berkas.md, ...
+│   ├── dashboard-prioritas/   desain, rencana implementasi, alur demo
+│   ├── presentasi/            pitch deck (.figcraft), brief, gambar slide
+│   ├── teknis/                spesifikasi teknis (PRD, arsitektur, kontrak data, keamanan)
+│   └── riwayat-pengembangan/  catatan kronologis (STATUS, EVIDENCE, rencana per fase)
+└── _arsip/                 berkas lama yang tidak dipakai lagi (tidak dihapus, tidak perlu di-zip)
+```
+
+## Lokasi penting
+
+- **Source code aplikasi**: `app/` (dijalankan lewat `scripts/demo_real.py`).
+- **Model ONNX yang dipakai aplikasi**: `models/final/best.onnx` (SHA-256 di `models/final/best.onnx.sha256`). Bisa diganti lewat `--model` atau variabel lingkungan `POTHOLE_ONNX_MODEL_PATH`.
+- **Bobot PyTorch hasil training**: `models/final/best.pt`.
+- **Hasil evaluasi**: `models/final/README.md`, `summary.json`, `test-eval.json`, `results.csv`, folder `plots/`.
+- **Skrip training**: `training/train_final.py` (konfigurasi model final), `training/train_baseline.py` (konfigurasi dasar + fungsi bantu), `training/evaluate_test.py` (evaluasi test sekali, bersegel), `training/check_onnx.py`.
+- **Dataset final**: `data/dataset-final.zip` (sudah diekstrak di `data/dataset-final/`).
+
+## Membuat zip untuk pengumpulan
+
+```sh
+python scripts/buat_zip_submission.py            # hasil: submission-pothole-detection.zip di folder ini
+python scripts/buat_zip_submission.py --tanpa-pt # versi lebih kecil, tanpa best.pt
+```
+
+Isi zip dan yang sengaja tidak ikut dijelaskan di [docs/peta-berkas.md](docs/peta-berkas.md#isi-zip-pengumpulan).

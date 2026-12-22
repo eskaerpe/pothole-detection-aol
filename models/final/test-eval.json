@@ -1,0 +1,48 @@
+{
+ "model": "p08-v10-exp1 (run 20261215-195257)",
+ "weights": "weights/p08-v10-exp1-20261215/best.pt",
+ "weights_sha256": "65840707b15ea6c9d0a1c1d4bda3cb2de01f8a22e42b17b3b3da2d78f091beae",
+ "weights_sha256_after": "65840707b15ea6c9d0a1c1d4bda3cb2de01f8a22e42b17b3b3da2d78f091beae",
+ "dataset": "v10",
+ "dataset_zip_sha256": "6b7e08ef3495bfcfd02c70579a6fbbbf2bcbba2ec76d9a575ccd45da1d818ac0",
+ "split": "test",
+ "test_images": 251,
+ "test_instances": 370,
+ "settings": {
+  "imgsz": 640,
+  "conf": 0.001,
+  "iou": 0.6,
+  "split": "test",
+  "batch": 8,
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU"
+ },
+ "batch": 8,
+ "test": {
+  "precision": 0.7308431076316747,
+  "recall": 0.44054054054054054,
+  "map50": 0.49230660362863904,
+  "map50_95": 0.286264810302146
+ },
+ "valid_reference": {
+  "precision": 0.6765455240477597,
+  "recall": 0.5885947046843177,
+  "map50": 0.593955768222577,
+  "map50_95": 0.35760680587049887
+ },
+ "speed_ms_per_image": {
+  "preprocess": 1.422,
+  "inference": 5.682,
+  "loss": 0.001,
+  "postprocess": 1.064
+ },
+ "timestamp": "2026-12-15T20:41:41+07:00",
+ "started": "2026-12-15T20:41:28+07:00",
+ "env": {
+  "python": "3.11.9",
+  "torch": "2.9.1+cu128",
+  "ultralytics": "8.4.7",
+  "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU"
+ },
+ "raw_output": "work/p08-v10-local/test-eval-once/exp1/",
+ "note": "Evaluasi test satu kali, bersegel. Tidak boleh dipakai untuk memilih model/ambang."
+}

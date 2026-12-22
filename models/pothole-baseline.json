@@ -17,6 +17,7 @@
       "sha256": "91dd7de7a110c61314ea19a958fcc85c7b3461cc6d60d87fefc08b41ac6e32c5"
     }
   ],
-  "inference_tested": false,
+  "inference_tested": true,
+  "inference_test_scope": "ONNX CPU synthetic tensor and one exploratory local image; see docs/p08-cpu-smoke.md and docs/p08-real-image-smoke.md",
   "gpu_used": false
 }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if view == 'verifikasi' %}RUAS · Verifikasi berkala{% else %}RUAS · Dashboard prioritas{% endif %}</title>
+  <link rel="stylesheet" href="/static/app.css?v=20261216-prioritas">
+  <link rel="stylesheet" href="/static/admin-redesign.css?v=20261216-prioritas">
+  <link rel="stylesheet" href="/static/pemerintah.css?v=20261216-scroll">
+  <script src="/static/pemerintah.js?v=20261216-prioritas" defer></script>
+</head>
+<body data-authenticated="{{ 'true' if authenticated else 'false' }}" data-view="{{ view }}">
+  <a class="skip-link" href="#main-content">Langsung ke isi utama</a>
+  <header class="site-header">
+    <a class="brand" href="/">RUAS <small>Inspeksi jalan</small></a>
+    <nav aria-label="Pilih tampilan">
+      <a href="/">Masyarakat</a>
+      <a href="/admin">Admin</a>
+      <a href="/dashboard"{% if view == 'dashboard' %} aria-current="page"{% endif %}>Dashboard prioritas</a>
+      <a href="/verifikasi"{% if view == 'verifikasi' %} aria-current="page"{% endif %}>Verifikasi</a>
+      {% if authenticated %}
+      <button id="logout-btn" type="button" class="link-button nav-action">Keluar</button>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main-content">
+    {% if not authenticated %}
+    <div class="intro">
+      <h1>{% if view == 'verifikasi' %}Verifikasi berkala{% else %}Prioritas perbaikan jalan{% endif %}</h1>
+      <p>Masuk untuk melihat ruas jalan yang paling mendesak diperbaiki dan mengonfirmasi kondisi lubang.</p>
+    </div>
+    <section class="panel login-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">Masuk</h2>
+      <p>Gunakan kata sandi yang sama dengan halaman admin.</p>
+      <form id="gov-login-form" novalidate>
+        <label for="gov-password">Kata sandi</label>
+        <input id="gov-password" name="password" type="password" autocomplete="current-password" required>
+        <button id="gov-login-btn" type="submit">Masuk</button>
+      </form>
+      <div id="gov-login-error" class="message message-error" role="alert" tabindex="-1" hidden></div>
+    </section>
+    {% else %}
+    <div id="pemerintah" data-view="{{ view }}">
+      <p class="state">Memuat data…</p>
+    </div>
+    {% endif %}
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <footer>
+    <span>RUAS · Prioritas perbaikan jalan</span>
+    <span>Semua waktu dalam WIB (UTC+07)</span>
+  </footer>
+</body>
+</html>

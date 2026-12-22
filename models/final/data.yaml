@@ -1,0 +1,6 @@
+path: D:/Coding/pothole-detection-aol/work/p08-v10-local/data
+train: train/images
+val: valid/images
+test: test/images
+names:
+  0: pothole

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RUAS · Laporan Kondisi Jalan</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/public.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langsung ke isi utama</a>
+  <div class="top-notice">RUAS · Unggah laporan jalan (maks. 30 MB, MP4/H.264, 60 detik, 1920×1080). Unggahan tidak otomatis menjalankan AI.</div>
+  <header class="site-header">
+    <a class="brand" href="/">RUAS <small>Inspeksi jalan</small></a>
+    <nav aria-label="Pilih tampilan">
+      <a href="/" aria-current="page">Masyarakat</a>
+      <a href="/admin">Admin</a>
+    </nav>
+  </header>
+  <main id="main-content">
+    <div class="intro">
+      <p class="eyebrow">01 / LAPORAN MASYARAKAT</p>
+      <h1>Bantu catat kondisi jalan.</h1>
+      <p>Kirim lokasi ruas, tanggal pengambilan, dan video jalan yang diduga berlubang. Laporan ditinjau admin sebelum dipilih untuk pemrosesan batch.</p>
+    </div>
+    <div class="public-layout">
+      <section class="panel" aria-labelledby="public-form-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FORMULIR LAPORAN</p>
+            <h2 id="public-form-title">Informasi laporan</h2>
+          </div>
+          <span class="tag">Tanpa akun publik</span>
+        </div>
+        <p>Server memvalidasi ukuran, durasi, dan codec MP4/H.264 sebelum menyimpan berkas secara privat.</p>
+        <form id="report-form" novalidate>
+          <label for="location">Lokasi ruas jalan</label>
+          <input id="location" name="location" maxlength="300" placeholder="Contoh: Jl. Merdeka, Bandung" required>
+
+          <label for="date">Tanggal pengambilan video</label>
+          <input id="date" name="date" type="date" required>
+
+          <label for="video">Video kondisi jalan (MP4/H.264, maks. 30 MB)</label>
+          <input id="video" name="video" type="file" accept="video/mp4,.mp4" required>
+          <p class="hint">Hindari merekam wajah atau pelat nomor pribadi secara sengaja. Video disimpan privat untuk tinjauan admin.</p>
+
+          <label class="check">
+            <input id="consent" name="consent" type="checkbox" required>
+            <span>Saya menyetujui penggunaan video untuk analisis kondisi jalan.</span>
+          </label>
+
+          <button id="submit-report-btn" type="submit">Kirim laporan</button>
+        </form>
+        <div id="upload-status" class="message" role="status" aria-live="polite" tabindex="-1" hidden></div>
+        <div id="upload-error" class="message message-error" role="alert" tabindex="-1" hidden></div>
+      </section>
+      <aside class="aside" aria-label="Alur laporan">
+        <p class="eyebrow">ALUR LAPORAN</p>
+        <ol class="steps">
+          <li><strong>Isi informasi</strong><span>Lokasi ruas, tanggal, persetujuan, dan video MP4/H.264.</span></li>
+          <li><strong>Admin meninjau</strong><span>Admin menyisihkan atau memilih laporan layak untuk batch.</span></li>
+          <li><strong>Analisis dan verifikasi</strong><span>Batch dimulai manual; setiap temuan diperiksa manusia.</span></li>
+        </ol>
+        <p class="note">Tanda terima berarti berkas laporan tersimpan, bukan konfirmasi kerusakan atau jadwal perbaikan otomatis.</p>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <span>RUAS · Inspeksi kondisi jalan</span>
+    <span>Data uji lokal · AI berada di luar proses unggah</span>
+  </footer>
+</body>
+</html>

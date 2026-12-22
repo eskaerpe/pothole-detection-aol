@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RUAS · Ruang Kerja Admin</title>
+  <link rel="stylesheet" href="/static/app.css?v=20261216-label">
+  <link rel="stylesheet" href="/static/admin-redesign.css?v=20261216-label">
+  <script src="/static/admin.js?v=20261216-label" defer></script>
+</head>
+<body data-authenticated="{{ 'true' if authenticated else 'false' }}" data-detector-mode="{{ detector_mode }}">
+  <a class="skip-link" href="#main-content">Langsung ke isi utama</a>
+  {% if detector_mode in ('simulated_fixture', 'unconfigured') %}
+  <div class="top-notice" role="status" data-tone="{{ 'warn' if detector_mode == 'simulated_fixture' else 'danger' }}">{% if detector_mode == 'simulated_fixture' %}Mode simulasi: hasil AI memakai data contoh, bukan model nyata.{% else %}AI belum dipasang di server, jadi laporan belum bisa diproses.{% endif %}</div>
+  {% endif %}
+  <header class="site-header">
+    <a class="brand" href="/">RUAS <small>Inspeksi jalan</small></a>
+    <nav aria-label="Pilih tampilan">
+      <a href="/">Masyarakat</a>
+      <a href="/admin" aria-current="page">Admin</a>
+      <a href="/dashboard">Dashboard prioritas</a>
+      <a href="/verifikasi">Verifikasi</a>
+      {% if authenticated %}
+      <button id="logout-btn" type="button" class="link-button nav-action">Keluar</button>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main-content">
+    {% if not authenticated %}
+    <div class="intro">
+      <h1>Masuk ruang kerja inspeksi.</h1>
+      <p>Akses laporan masuk, video privat, pemrosesan batch, hasil deteksi AI, dan catatan tinjauan manusia.</p>
+    </div>
+    <section class="panel login-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">Masuk admin</h2>
+      <p>Gunakan kata sandi admin lokal yang terkonfigurasi di lingkungan server.</p>
+      <form id="admin-login-form" novalidate>
+        <label for="admin-password">Kata sandi admin</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        <button id="login-submit-btn" type="submit">Masuk sebagai admin</button>
+      </form>
+      <div id="login-error" class="message message-error" role="alert" tabindex="-1" hidden></div>
+    </section>
+    {% else %}
+    <div id="admin-workspace" data-authenticated="true" data-stage="all" data-batch-active="false">
+      <div class="workspace-head">
+        <div class="head-title">
+          <h1>Tinjauan laporan</h1>
+          <p class="hint head-hint">Video dari masyarakat diperiksa AI, lalu Anda memutuskan hasilnya.</p>
+        </div>
+        <div class="head-tools">
+          <div class="worker-banner" id="worker-banner" data-tone="neutral" aria-live="polite">Memuat status AI…</div>
+          <span id="last-updated" class="hint" aria-live="off"></span>
+          <details class="stats-menu" id="counters-section">
+            <summary>Statistik</summary>
+            <div class="stats-pop">
+              <div id="counters-content" class="counters-grid" aria-live="polite">
+                <p class="hint">Memuat statistik…</p>
+              </div>
+              <p id="counters-note" class="hint counter-footnote">Jumlah deteksi menghitung kotak dari hasil AI terbaru, bukan jumlah lubang jalan unik.</p>
+            </div>
+          </details>
+          <button id="refresh-workspace-btn" type="button" class="secondary-btn quiet-btn" title="Halaman sudah memperbarui sendiri tiap beberapa detik">Muat ulang</button>
+        </div>
+      </div>
+
+      <nav id="status-strip" class="stage-strip" aria-label="Tahap kerja"></nav>
+
+      <div class="admin-layout">
+        <div class="admin-primary-column">
+          <section class="panel progress" aria-labelledby="batch-heading">
+            <div class="section-heading">
+              <h2 id="batch-heading">Pemrosesan AI terakhir</h2>
+              <button id="close-batch-btn" type="button" class="secondary-btn" hidden>Tutup ringkasan</button>
+            </div>
+            <div id="progress-content" aria-live="polite">
+              <div class="state">Memuat status batch…</div>
+            </div>
+          </section>
+
+          <section class="panel inbox-panel" aria-labelledby="inbox-heading">
+            <div class="list-head">
+              <h2 id="inbox-heading">Daftar laporan</h2>
+              <p id="stage-desc" class="hint"></p>
+            </div>
+            <div class="batch-toolbar">
+              <label class="select-all" for="select-all">
+                <input id="select-all" type="checkbox" disabled>
+                <span>Centang semua</span>
+              </label>
+              <strong id="selection-count" class="selection-count" hidden>0 laporan dipilih</strong>
+              <button id="start-batch-btn" type="button" disabled>Proses dengan AI</button>
+              <p id="batch-bar-hint" class="hint" hidden></p>
+            </div>
+            <div id="inbox-feedback" class="message message-error" role="alert" hidden></div>
+            <div id="inbox" aria-live="polite">
+              <div class="skeleton-list" aria-hidden="true"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+              <span class="visually-hidden">Memuat daftar laporan…</span>
+            </div>
+            <nav id="inbox-pagination" aria-label="Halaman daftar laporan" hidden>
+              <button id="inbox-prev" type="button" class="secondary-btn">Sebelumnya</button>
+              <span id="inbox-page-label" aria-live="polite"></span>
+              <button id="inbox-next" type="button" class="secondary-btn">Berikutnya</button>
+              <form id="inbox-jump-form" novalidate>
+                <label for="inbox-jump">Ke halaman</label>
+                <input id="inbox-jump" type="text" inputmode="numeric" autocomplete="off" aria-describedby="inbox-jump-error">
+                <button type="submit" class="secondary-btn">Buka</button>
+                <span id="inbox-jump-error" role="alert"></span>
+              </form>
+            </nav>
+          </section>
+        </div>
+
+        <aside class="panel detail" id="detail" tabindex="-1" aria-labelledby="detail-heading">
+          <h2 id="detail-heading">Memuat ruang kerja…</h2>
+        </aside>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <footer>
+    <span>RUAS · Ruang kerja inspeksi jalan</span>
+    <span>Semua waktu dalam WIB (UTC+07)</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('app/static/admin.js', 'utf8');
+const start = source.indexOf('function pageBounds(');
+const end = source.indexOf('\nfunction ', start + 1);
+assert.ok(start >= 0 && end > start, 'pagination helper must exist');
+const { pageBounds } = vm.runInNewContext(`${source.slice(start, end)}; ({ pageBounds })`);
+assert.deepEqual(JSON.parse(JSON.stringify(pageBounds(0, 9, 10))), { page: 1, last: 1, start: 0, end: 0 });
+assert.deepEqual(JSON.parse(JSON.stringify(pageBounds(25, 3, 10))), { page: 3, last: 3, start: 20, end: 25 });
+assert.deepEqual(JSON.parse(JSON.stringify(pageBounds(11, 3, 10))), { page: 2, last: 2, start: 10, end: 11 });
+assert.deepEqual(JSON.parse(JSON.stringify(pageBounds(25, 0, 10))), { page: 1, last: 3, start: 0, end: 10 });
+console.log('Pagination bounds regression passed');

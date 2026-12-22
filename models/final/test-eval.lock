@@ -1,0 +1,7 @@
+{
+ "status": "test dibuka",
+ "started": "2026-12-15T20:41:28+07:00",
+ "weights_sha256": "65840707b15ea6c9d0a1c1d4bda3cb2de01f8a22e42b17b3b3da2d78f091beae",
+ "script": "work/p08-v10-local/eval_test_once.py"
+}
+selesai 2026-12-15T20:41:41+07:00

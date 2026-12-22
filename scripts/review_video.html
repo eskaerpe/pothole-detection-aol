@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Penilaian frame jalan</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui;background:#f5f4ef;color:#171f1c;max-width:1100px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0}
+input,button,select{font:inherit;min-height:44px;max-width:100%;padding:8px;background:white;color:inherit;border:1px solid #54625b;border-radius:4px}
+button,summary{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button:hover:enabled,.primary{background:#163f31;color:white}
+:focus-visible{outline:3px solid #005a9c;outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:16px}
+aside{display:grid;gap:12px;background:white;padding:16px;align-content:start}
+label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;max-width:100%}
+input[type=file]{width:100%;min-width:0}
+[hidden]{display:none}section,aside{min-width:0}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+summary{padding:12px 0}
+details input{width:78px}
+#msg{color:#80301b;font-weight:600}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style>
+<h1>Penilaian frame jalan</h1>
+<p>Pilih labels.json dan semua PNG dari satu klip sekaligus. Untuk melanjutkan, pilih juga draf terakhir di kolom kedua. Berkas tetap di perangkat ini.</p>
+<div class="bar"><label>Frame dan label<input id="files" type="file" multiple accept=".json,.png"></label><label>Draf opsional<input id="draft" type="file" accept=".json"></label><button id="load">Buka klip</button></div>
+<p id="msg" role="status"></p>
+<main hidden>
+<section>
+<div class="bar"><button id="prev">Sebelumnya</button><strong id="pos" aria-live="polite"></strong><button class="primary" id="next">Berikutnya</button></div>
+<canvas aria-label="Seret kotak pada gambar atau gunakan koordinat di bawah"></canvas>
+<p>Tandai setiap lubang jalan yang terlihat, termasuk lubang yang berisi air. Genangan saja belum tentu lubang. Abaikan retakan, bayangan dan tambalan. Jika kondisi jalan tidak dapat dipastikan, pilih “Tidak dapat dinilai”.</p>
+<div class="bar"><span id="count"></span><button id="undo">Batalkan kotak terakhir</button></div>
+<details><summary>Masukkan koordinat piksel</summary>
+<div class="bar"><label>Kiri<input type="number"></label><label>Atas<input type="number"></label><label>Kanan<input type="number"></label><label>Bawah<input type="number"></label>
+<button id="add">Tambah kotak</button></div></details>
+</section>
+<aside>
+<label>ID penilai<input id="person" autocomplete="off"></label>
+<label>Keputusan<select id="state"><option value="pending">Belum dinilai</option><option value="positive">Ada lubang jalan</option><option value="negative">Tidak ada lubang jalan</option><option value="unassessable">Tidak dapat dinilai</option></select></label>
+<label id="why">Alasan tidak dapat dinilai<input id="reason"></label>
+<label>Kondisi jalan, pisahkan dengan koma<input id="context" placeholder="air, retakan, tambalan"></label>
+<strong id="progress"></strong>
+<button id="save">Unduh draf</button><button id="finish" class="primary">Unduh penilaian lengkap</button>
+<small>Unduh sebelum menutup halaman. Setiap penilai memulai dari labels.json asli dan menyimpan hasil terpisah.</small>
+</aside></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const coords=[...document.querySelectorAll('details input')]
+let data,images,index=0,start=null,dirty=false
+const row=()=>data.frames[index], tell=text=>$('msg').textContent=text
+const valid=f=>f.status==='positive'?f.boxes.length>0:!f.boxes.length&&(f.status==='negative'||(f.status==='unassessable'&&f.reason.trim()))
+const inside=([a,b,c,d],f)=>[a,b,c,d].every(Number.isFinite)&&a>=0&&b>=0&&c<=f.width&&d<=f.height&&c>a&&d>b
+function update(){
+  $('count').textContent=row().boxes.length+' kotak'
+  $('undo').disabled=!row().boxes.length
+  $('why').hidden=row().status!=='unassessable'
+  $('progress').textContent=data.frames.filter(valid).length+' dari '+data.frames.length+' frame lengkap'
+}
+function paint(extra){
+  ctx.drawImage(images[index],0,0)
+  for(const [x,y,r,b] of [...row().boxes,...(extra?[extra]:[])]){
+    for(const [color,width] of [['#101010',6],['#ffdf36',3]]){
+      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.strokeRect(x,y,r-x,b-y)
+    }
+  }
+}
+function show(i){
+  index=i;start=null;tell('')
+  const f=row()
+  canvas.width=f.width;canvas.height=f.height
+  $('pos').textContent=(i+1)+' / '+data.frames.length+' · '+f.seconds.toFixed(2)+' dtk'
+  $('prev').disabled=i===0;$('next').disabled=i===data.frames.length-1
+  $('state').value=f.status;$('reason').value=f.reason;$('context').value=f.context.join(', ')
+  coords.forEach(el=>el.value='')
+  paint();update()
+}
+$('load').onclick=async()=>{
+  if(dirty)return tell('Unduh draf sebelum membuka klip lain.')
+  const files=[...$('files').files],json=files.filter(f=>f.name.endsWith('.json'))
+  if(json.length!==1)return tell('Pilih tepat satu JSON dan semua PNG.')
+  $('load').disabled=true;tell('Memeriksa gambar…')
+  try{
+    const original=JSON.parse(await json[0].text()),draft=$('draft').files[0]
+    if(!original.annotation_policy&&original.frames.every(f=>f.status==='pending'))original.annotation_policy='pothole-wet-dry-v1'
+    const d=draft?JSON.parse(await draft.text()):original,imgs=[],ids=new Set()
+    if(original.annotation_policy!=='pothole-wet-dry-v1'||d.annotation_policy!==original.annotation_policy||
+       d.video_sha256!==original.video_sha256||d.run_sha256!==original.run_sha256||
+       d.frames.length!==original.frames.length||d.frames.some((f,i)=>
+       ['id','seconds','width','height','sha256'].some(k=>f[k]!==original.frames[i][k])))throw Error()
+    if(!d.frames.length||d.frames.length>35||files.length!==d.frames.length+1||!(/^[a-f0-9]{64}$/).test(d.video_sha256))throw Error()
+    for(const f of d.frames){
+      const file=files.find(p=>p.name===f.id+'.png')
+      if(!file||ids.has(f.id)||file.size>10000000)throw Error()
+      ids.add(f.id)
+      const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+      if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==f.sha256)throw Error()
+      const img=await createImageBitmap(file)
+      if(img.width!==f.width||img.height!==f.height||!Number.isFinite(f.seconds)||!Array.isArray(f.context)||
+        typeof f.reason!=='string'||!f.boxes.every(b=>b.length===4&&inside(b,f)))throw Error()
+      imgs.push(img)
+    }
+    if(dirty)return tell('Unduh draf sebelum membuka klip lain.')
+    data=d;images=imgs;$('person').value=d.annotator;$('draft').value=''
+    document.querySelector('main').hidden=false;show(0)
+  }catch{$('draft').value='';tell('Periksa file sesi baru, jumlah PNG dan draf. Draf dengan aturan lama tidak dapat digunakan untuk sesi ini.')}
+  finally{$('load').disabled=false}
+}
+function add(box){
+  if(!inside(box,row()))return tell('Periksa urutan dan batas koordinat.')
+  row().boxes.push(box);row().status='positive';row().reason=''
+  dirty=true;show(index)
+}
+function point(e){
+  const r=canvas.getBoundingClientRect()
+  return [Math.round(canvas.width*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))),
+          Math.round(canvas.height*Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))]
+}
+function rect([x,y]){
+  return [Math.min(start[0],x),Math.min(start[1],y),Math.max(start[0],x),Math.max(start[1],y)]
+}
+canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){canvas.setPointerCapture(e.pointerId);start=point(e)}}
+canvas.onpointermove=e=>{if(e.isPrimary&&start)paint(rect(point(e)))}
+canvas.onpointerup=e=>{if(e.isPrimary&&start){const box=rect(point(e));start=null;paint();add(box)}}
+canvas.onpointercancel=()=>{start=null;paint()}
+$('add').onclick=()=>add(coords.map(el=>el.valueAsNumber))
+$('undo').onclick=()=>{row().boxes.pop();if(!row().boxes.length)row().status='pending';dirty=true;show(index)}
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+$('state').onchange=e=>{
+  if(row().boxes.length&&e.target.value!=='positive'){
+    e.target.value='positive';return tell('Batalkan semua kotak sebelum mengganti keputusan.')
+  }
+  row().status=e.target.value
+  if(row().status!=='unassessable')row().reason=$('reason').value=''
+  dirty=true;tell('');update()
+}
+$('reason').oninput=e=>{row().reason=e.target.value;dirty=true;update()}
+$('context').oninput=e=>{row().context=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);dirty=true}
+$('person').oninput=e=>{data.annotator=e.target.value.trim();dirty=true}
+function download(final){
+  if(final&&!data.annotator)return tell('Isi ID penilai.')
+  const missing=data.frames.findIndex(f=>!valid(f))
+  if(final&&missing>=0){show(missing);return tell('Lengkapi keputusan, kotak atau alasan pada frame ini.')}
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  link.download=(final?'penilaian-':'draf-')+data.video_sha256.slice(0,8)+'-semua.json'
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+  dirty=false;tell('Periksa berkas JSON di folder unduhan.')
+}
+$('save').onclick=()=>download(false)
+$('finish').onclick=()=>download(true)
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
+</script>
+</html>
